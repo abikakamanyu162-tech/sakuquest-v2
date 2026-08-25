@@ -1,0 +1,1303 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>SakuQuest</title>
+  <meta name="theme-color" content="#6D28D9"/>
+  <style>
+    :root{
+      --bg0:#0b1020; --bg1:#101a3a;
+      --card:rgba(255,255,255,.07); --stroke:rgba(255,255,255,.10);
+      --text:#e9ecff; --muted:rgba(233,236,255,.72); --muted2:rgba(233,236,255,.52);
+      --purple:#6D28D9; --indigo:#4F46E5; --cyan:#06B6D4; --green:#22C55E;
+      --amber:#F59E0B; --red:#EF4444; --pink:#EC4899;
+      --shadow:0 18px 50px rgba(0,0,0,.35);
+      --r:18px; --r2:14px;
+      --sans:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,"Noto Sans","Liberation Sans",sans-serif;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:var(--sans); color:var(--text);
+      background:
+        radial-gradient(1000px 650px at 20% 0%, rgba(109,40,217,.35), transparent 60%),
+        radial-gradient(900px 600px at 90% 10%, rgba(6,182,212,.25), transparent 60%),
+        radial-gradient(900px 700px at 50% 110%, rgba(34,197,94,.12), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+    .app{max-width:980px;margin:0 auto;min-height:100vh;padding:16px 16px 92px}
+    .topbar{
+      position:sticky;top:0;z-index:20;margin-bottom:12px;
+      padding:10px 12px;border-radius:var(--r);
+      background:rgba(10,15,35,.58);backdrop-filter:blur(12px);
+      border:1px solid var(--stroke); box-shadow:0 10px 30px rgba(0,0,0,.25);
+      display:flex;align-items:center;justify-content:space-between;gap:10px
+    }
+    .brand{display:flex;align-items:center;gap:10px;min-width:200px}
+    .logo{
+      width:38px;height:38px;border-radius:12px;position:relative;overflow:hidden;
+      background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.35), transparent 40%),
+      linear-gradient(135deg,var(--purple),var(--cyan));
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow:0 10px 25px rgba(109,40,217,.25);
+    }
+    .logo:after{
+      content:"";position:absolute;inset:-40%;
+      background:conic-gradient(from 220deg, rgba(255,255,255,0), rgba(255,255,255,.22), rgba(255,255,255,0));
+      animation:spin 4.2s linear infinite
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .brand h1{margin:0;font-size:16px;letter-spacing:.6px;line-height:1.1}
+    .brand .tag{margin:0;font-size:12px;color:var(--muted);letter-spacing:.2px}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 10px;border-radius:999px;
+      background:rgba(255,255,255,.06);border:1px solid var(--stroke);
+      color:var(--muted);font-size:12px;white-space:nowrap
+    }
+    .pill strong{color:var(--text)}
+    .btn{
+      appearance:none; border:1px solid var(--stroke);
+      background:rgba(255,255,255,.06); color:var(--text);
+      padding:10px 12px;border-radius:12px;cursor:pointer;
+      transition:transform .08s ease, background .2s ease, border-color .2s ease;
+      font-weight:800; letter-spacing:.2px
+    }
+    .btn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18)}
+    .btn:active{transform:translateY(1px)}
+    .btn.primary{
+      background:linear-gradient(135deg,var(--purple),var(--indigo));
+      border-color:rgba(255,255,255,.18);box-shadow:0 14px 30px rgba(79,70,229,.20)
+    }
+    .btn.danger{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.25)}
+    .btn.small{padding:8px 10px;border-radius:10px;font-size:12px}
+    .btn.active{background:linear-gradient(135deg,var(--cyan),var(--indigo));border-color:rgba(255,255,255,.28)}
+    .grid{display:grid;grid-template-columns:1fr;gap:12px}
+    @media(min-width:860px){
+      .grid.two{grid-template-columns:1.2fr .8fr}
+      .grid.cards{grid-template-columns:repeat(2,1fr)}
+      .grid.three{grid-template-columns:repeat(3,1fr)}
+    }
+    .card{
+      border-radius:var(--r);background:var(--card);border:1px solid var(--stroke);
+      box-shadow:var(--shadow);overflow:hidden
+    }
+    .card .hd{padding:14px 14px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    .card .bd{padding:14px;padding-top:10px}
+    .title{margin:0;font-size:14px;letter-spacing:.2px}
+    .subtitle{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.35}
+    .kpi{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+    .kpi .chip{
+      flex:1 1 160px;border-radius:16px;background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);padding:10px 12px;
+      display:flex;gap:10px;align-items:center;position:relative;overflow:hidden
+    }
+    .kpi .chip:before{
+      content:"";position:absolute;inset:0;
+      background:radial-gradient(280px 120px at 15% 0%, rgba(255,255,255,.10), transparent 55%);
+      pointer-events:none
+    }
+    .icon{
+      width:36px;height:36px;border-radius:14px;display:grid;place-items:center;font-size:18px;
+      background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)
+    }
+    .chip .lab{font-size:12px;color:var(--muted);margin:0}
+    .chip .val{font-size:14px;margin:2px 0 0;font-weight:900;letter-spacing:.2px}
+    .progress{height:10px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden;border:1px solid rgba(255,255,255,.10)}
+    .progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:999px;transition:width .35s ease}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .row.end{justify-content:flex-end}
+    .row.between{justify-content:space-between}
+    .muted{color:var(--muted)}
+    .mono{font-family:var(--mono)}
+    .input{
+      width:100%;padding:12px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.18);color:var(--text);outline:none
+    }
+    .input:focus{border-color:rgba(6,182,212,.45);box-shadow:0 0 0 4px rgba(6,182,212,.14)}
+    .field{display:grid;gap:8px;margin-bottom:12px}
+    .field label{font-size:12px;color:var(--muted)}
+    .seg{display:flex;gap:8px;flex-wrap:wrap}
+    table{width:100%;border-collapse:collapse;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.10);background:rgba(0,0,0,.16)}
+    th,td{padding:10px;border-bottom:1px solid rgba(255,255,255,.08);font-size:12px;text-align:left;color:rgba(233,236,255,.88)}
+    th{color:rgba(233,236,255,.72);font-weight:900}
+    tr:last-child td{border-bottom:none}
+    .badge{
+      display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;
+      background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font-size:12px;color:var(--muted)
+    }
+    .toast{
+      position:fixed;left:50%;bottom:86px;transform:translateX(-50%);
+      width:min(520px,92vw);max-width:92vw;z-index:60;display:none;
+      background:rgba(10,15,35,.80);border:1px solid rgba(255,255,255,.14);
+      padding:10px 12px;border-radius:14px;backdrop-filter:blur(12px);box-shadow:0 20px 50px rgba(0,0,0,.35)
+    }
+    .toast.show{display:block;animation:pop .22s ease}
+    @keyframes pop{from{transform:translateX(-50%) translateY(8px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+    .toast .t{margin:0;font-size:13px;font-weight:900}
+    .toast .s{margin:6px 0 0;font-size:12px;color:var(--muted)}
+    .bottomnav{
+      position:fixed;left:50%;bottom:12px;transform:translateX(-50%);
+      width:min(980px,calc(100vw - 24px));
+      background:rgba(10,15,35,.58);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:18px;padding:8px;display:flex;gap:8px;
+      backdrop-filter:blur(14px);z-index:50;box-shadow:0 20px 55px rgba(0,0,0,.40);
+      overflow-x:auto
+    }
+    .navbtn{
+      flex:1;border-radius:14px;padding:10px 8px;border:1px solid transparent;background:transparent;
+      color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+      font-weight:900;letter-spacing:.2px;min-width:64px
+    }
+    .navbtn.active{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:var(--text)}
+    .navbtn i{font-style:normal;font-size:16px}
+    .navbtn span{font-size:11px}
+    .screen{display:none}
+    .screen.active{display:block}
+    /* Splash & onboarding */
+    .centerWrap{min-height:calc(100vh - 16px);display:grid;place-items:center;padding:18px 12px 96px}
+    .panel{
+      width:min(720px,100%);border-radius:28px;border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.06);box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden;position:relative
+    }
+    .panel:before{
+      content:"";position:absolute;inset:-40%;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255,255,255,.16), transparent 40%),
+        conic-gradient(from 120deg, rgba(109,40,217,.35), rgba(6,182,212,.22), rgba(34,197,94,.12), rgba(109,40,217,.35));
+      filter:blur(26px);opacity:.8;animation:floaty 6s ease-in-out infinite
+    }
+    @keyframes floaty{0%,100%{transform:translateY(-6px)}50%{transform:translateY(6px)}}
+    .panelIn{position:relative;padding:34px 22px 22px;text-align:center}
+    .bigTitle{font-size:34px;margin:0;letter-spacing:1.8px}
+    .bigTag{margin:10px auto 0;max-width:520px;color:rgba(233,236,255,.82);line-height:1.4;font-size:14px}
+    .sparkRow{display:flex;justify-content:center;gap:10px;margin:18px 0 10px;flex-wrap:wrap}
+    .spark{
+      background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.12);border-radius:16px;
+      padding:10px 12px;display:flex;align-items:center;gap:10px;color:var(--muted);min-width:180px;text-align:left
+    }
+    .coinAnim{
+      width:28px;height:28px;border-radius:999px;flex:none;
+      background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.55), rgba(245,158,11,.8));
+      border:1px solid rgba(255,255,255,.20);box-shadow:0 12px 25px rgba(245,158,11,.20);
+      animation:bounce 1.05s ease-in-out infinite
+    }
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    .graphAnim{
+      width:38px;height:28px;border-radius:12px;border:1px solid rgba(255,255,255,.14);flex:none;
+      background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.05));
+      position:relative;overflow:hidden
+    }
+    .graphAnim:after{
+      content:"";position:absolute;left:-30%;top:55%;width:140%;height:2px;
+      background:linear-gradient(90deg, transparent, rgba(6,182,212,.9), transparent);
+      transform:rotate(-18deg);animation:sweep 1.8s linear infinite
+    }
+    @keyframes sweep{to{left:110%}}
+    .pig{
+      width:28px;height:28px;border-radius:14px;flex:none;background:linear-gradient(135deg, rgba(236,72,153,.85), rgba(109,40,217,.65));
+      border:1px solid rgba(255,255,255,.16);display:grid;place-items:center;font-weight:900
+    }
+    .smallNote{color:var(--muted2);font-size:12px;margin-top:12px}
+    .stepDots{display:flex;justify-content:center;gap:8px;margin:12px 0 2px}
+    .dot{width:9px;height:9px;border-radius:99px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.12)}
+    .dot.on{background:linear-gradient(135deg,var(--cyan),var(--purple))}
+    .hr{height:1px;background:rgba(255,255,255,.10);margin:12px 0}
+    .mini{font-size:12px;color:var(--muted)}
+    .warn{color:rgba(245,158,11,.95)}
+    .good{color:rgba(34,197,94,.95)}
+    .bad{color:rgba(239,68,68,.95)}
+    canvas{max-width:100%}
+    .avatarBtn{font-size:20px;padding:10px 14px}
+    .barRow{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center;margin-bottom:10px}
+    .barTrack{height:12px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid rgba(255,255,255,.10)}
+    .barFill{height:100%;border-radius:999px}
+    .optBtn{width:100%;text-align:left;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer;margin-bottom:8px;font-weight:700}
+    .optBtn:hover{background:rgba(255,255,255,.09)}
+    .quizOpt{width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer;margin-bottom:8px}
+    .quizOpt.correct{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.4)}
+    .quizOpt.wrong{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.4)}
+    .learnCard{margin-bottom:10px}
+    .checkline{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px}
+    .checkbox{width:20px;height:20px;border-radius:6px;border:1px solid rgba(255,255,255,.25);display:grid;place-items:center;flex:none;background:rgba(0,0,0,.2)}
+    .checkbox.done{background:linear-gradient(135deg,var(--green),var(--cyan));border-color:transparent}
+    .checkbox.done:after{content:"✓";font-size:12px;font-weight:900}
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>SakuQuest</h1>
+          <p class="tag">Mainkan Strategimu, Kelola Uangmu.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="pill" title="Progress kamu">
+          <span>Lv <strong id="pillLevel">1</strong></span>
+          <span class="muted">•</span>
+          <span>XP <strong id="pillXp">0</strong></span>
+          <span class="muted">•</span>
+          <span>🪙 <strong id="pillCoin">0</strong></span>
+        </div>
+        <button class="btn small" id="btnReset" title="Reset data LocalStorage">Reset</button>
+      </div>
+    </div>
+
+    <!-- SPLASH -->
+    <section class="screen active" id="screenSplash">
+      <div class="centerWrap">
+        <div class="panel">
+          <div class="panelIn">
+            <h2 class="bigTitle">SAKUQUEST</h2>
+            <p class="bigTag">"Mainkan Strategimu, Kelola Uangmu."</p>
+
+            <div class="sparkRow">
+              <div class="spark"><div class="coinAnim"></div><div>Smart Coin<br/><span class="mini">Reward tanpa perjudian</span></div></div>
+              <div class="spark"><div class="graphAnim"></div><div>Progress Level<br/><span class="mini">XP dari kebiasaan baik</span></div></div>
+              <div class="spark"><div class="pig">🐷</div><div>Target Tabungan<br/><span class="mini">Ayo capai misi!</span></div></div>
+            </div>
+
+            <div class="hr"></div>
+            <div class="progress" style="max-width:520px;margin:0 auto"><div id="splashBar"></div></div>
+            <p class="smallNote">Sedang menyiapkan petualanganmu...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONBOARDING -->
+    <section class="screen" id="screenOnboarding">
+      <div class="centerWrap">
+        <div class="panel">
+          <div class="panelIn">
+            <div class="stepDots">
+              <div class="dot" id="dot1"></div>
+              <div class="dot" id="dot2"></div>
+              <div class="dot" id="dot3"></div>
+            </div>
+            <h2 class="bigTitle" id="obTitle" style="font-size:26px;letter-spacing:.5px">Uang Saku Punya Misi!</h2>
+            <p class="bigTag" id="obDesc">Belajar mengatur uang dengan cara yang lebih seru melalui permainan dan simulasi.</p>
+            <div class="hr"></div>
+            <div class="row end">
+              <button class="btn" id="obPrev">Kembali</button>
+              <button class="btn primary" id="obNext">Lanjut</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE SETUP -->
+    <section class="screen" id="screenProfileSetup">
+      <div class="grid two">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <h3 class="title">Buat Profil Pemain</h3>
+              <p class="subtitle">Isi data dasar agar SakuQuest bisa menyesuaikan strategi dan quest untukmu.</p>
+            </div>
+            <span class="badge">👤 Karakter</span>
+          </div>
+          <div class="bd">
+            <div class="field">
+              <label>Nama</label>
+              <input class="input" id="inNama" placeholder="Contoh: Rifat" />
+            </div>
+            <div class="field">
+              <label>Kelas</label>
+              <input class="input" id="inKelas" placeholder="Contoh: XI IPA 2" />
+            </div>
+            <div class="field">
+              <label>Uang saku (Rp) per periode</label>
+              <input class="input" id="inPocket" type="number" min="0" step="1000" placeholder="Contoh: 500000" />
+            </div>
+            <div class="field">
+              <label>Periode uang saku</label>
+              <div class="seg">
+                <button class="btn" data-period="Harian" id="pH">Harian</button>
+                <button class="btn" data-period="Mingguan" id="pM">Mingguan</button>
+                <button class="btn" data-period="Bulanan" id="pB">Bulanan</button>
+              </div>
+              <div class="mini">Dipakai untuk simulasi dan target tabungan.</div>
+            </div>
+            <div class="field">
+              <label>Target tabungan (Rp)</label>
+              <input class="input" id="inTarget" type="number" min="0" step="1000" placeholder="Contoh: 100000" />
+            </div>
+
+            <div class="field">
+              <label>Pilih Avatar</label>
+              <div class="seg" id="avatarSeg"></div>
+              <div class="mini">Avatar bisa kamu ganti nanti dengan Smart Coin.</div>
+            </div>
+
+            <div class="row end">
+              <button class="btn primary" id="btnCreateProfile">MULAI PETUALANGAN</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <h3 class="title">Preview Karakter</h3>
+              <p class="subtitle">Kamu akan memulai sebagai <strong>Financial Rookie</strong>.</p>
+            </div>
+            <span class="badge">🎮 Game HUD</span>
+          </div>
+          <div class="bd">
+            <div class="kpi">
+              <div class="chip">
+                <div class="icon" id="previewAvatar">🧑‍🚀</div>
+                <div>
+                  <p class="lab">Nama</p>
+                  <p class="val" id="previewNama">-</p>
+                </div>
+              </div>
+              <div class="chip">
+                <div class="icon">🏷️</div>
+                <div>
+                  <p class="lab">Rank</p>
+                  <p class="val">Financial Rookie</p>
+                </div>
+              </div>
+              <div class="chip">
+                <div class="icon">⚡</div>
+                <div>
+                  <p class="lab">XP</p>
+                  <p class="val">0 / 100</p>
+                </div>
+              </div>
+              <div class="chip">
+                <div class="icon">🪙</div>
+                <div>
+                  <p class="lab">Smart Coin</p>
+                  <p class="val">0</p>
+                </div>
+              </div>
+            </div>
+            <div class="hr"></div>
+            <p class="mini">Tips: Catat pengeluaran tiap hari untuk membangun streak dan menaikkan Financial Score.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOME -->
+    <section class="screen" id="screenHome">
+      <div class="grid two">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <h3 class="title" id="homeRank">LEVEL 1 — FINANCIAL ROOKIE</h3>
+              <p class="subtitle" id="homeHello">Halo! Siap mainkan strategimu?</p>
+            </div>
+            <span class="badge" id="homeAvatar">🧑‍🚀</span>
+          </div>
+          <div class="bd">
+            <div class="row between">
+              <div style="min-width:220px">
+                <div class="mini">XP Progress</div>
+                <div class="progress"><div id="xpBar"></div></div>
+                <div class="mini" style="margin-top:6px"><span id="xpText">0 / 100 XP</span></div>
+              </div>
+              <div class="row">
+                <span class="badge">🔥 Streak: <strong id="homeStreak">0</strong> hari</span>
+                <span class="badge">📊 Score: <strong id="homeScore">50</strong></span>
+              </div>
+            </div>
+
+            <div class="kpi">
+              <div class="chip">
+                <div class="icon">💰</div>
+                <div>
+                  <p class="lab">Uang tersedia</p>
+                  <p class="val" id="kUang">Rp0</p>
+                </div>
+              </div>
+              <div class="chip">
+                <div class="icon">🎯</div>
+                <div>
+                  <p class="lab">Target tabungan</p>
+                  <p class="val" id="kTarget">Rp0</p>
+                </div>
+              </div>
+              <div class="chip">
+                <div class="icon">🛡</div>
+                <div>
+                  <p class="lab">Dana cadangan</p>
+                  <p class="val" id="kCadangan">Rp0</p>
+                </div>
+              </div>
+              <div class="chip">
+                <div class="icon">🪙</div>
+                <div>
+                  <p class="lab">Smart Coin</p>
+                  <p class="val" id="kCoin">0</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="hr"></div>
+            <div class="grid cards">
+              <div class="card" style="box-shadow:none">
+                <div class="bd">
+                  <h4 class="title">ATUR UANG</h4>
+                  <p class="subtitle">Hitung strategi alokasi adaptif (bobot dinamis + normalisasi).</p>
+                  <button class="btn primary" data-go="walletPlan">Buka Atur Uang</button>
+                </div>
+              </div>
+              <div class="card" style="box-shadow:none">
+                <div class="bd">
+                  <h4 class="title">BELAJAR</h4>
+                  <p class="subtitle">Materi kartu + mini quiz untuk naik XP.</p>
+                  <button class="btn" data-go="learn">Buka Belajar</button>
+                </div>
+              </div>
+              <div class="card" style="box-shadow:none">
+                <div class="bd">
+                  <h4 class="title">CATAT PENGELUARAN</h4>
+                  <p class="subtitle">Catat transaksi untuk dompet & statistik + tambah streak.</p>
+                  <button class="btn" data-go="wallet">Buka Dompet</button>
+                </div>
+              </div>
+              <div class="card" style="box-shadow:none">
+                <div class="bd">
+                  <h4 class="title">PETUALANGAN</h4>
+                  <p class="subtitle">Decision Maker & Daily Quest. Setiap keputusan ada dampaknya.</p>
+                  <button class="btn" data-go="quest">Buka Quest</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <h3 class="title">Daily Quest Hari Ini</h3>
+              <p class="subtitle">Misi kecil, dampak besar. Selesaikan untuk XP & Smart Coin.</p>
+            </div>
+            <span class="badge">🎯</span>
+          </div>
+          <div class="bd">
+            <div id="dailyQuestBox"></div>
+            <div class="hr"></div>
+            <h4 class="title">Feedback Cepat</h4>
+            <p class="subtitle" id="quickFeedback">Catat pengeluaran untuk melihat pola dan meningkatkan Financial Score.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATUR UANG (WALLET PLAN) -->
+    <section class="screen" id="screenWalletPlan">
+      <div class="grid two">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <h3 class="title">ATUR UANG — Alokasi Adaptif</h3>
+              <p class="subtitle">Sistem menghitung bobot alokasi berdasarkan besar uang saku dan target tabunganmu, lalu menormalkan agar totalnya 100%.</p>
+            </div>
+            <span class="badge">🧮</span>
+          </div>
+          <div class="bd">
+            <div class="field">
+              <label>Uang saku per periode (Rp)</label>
+              <input class="input" id="planPocket" type="number" min="0" step="1000"/>
+            </div>
+            <div class="field">
+              <label>Target tabungan (Rp)</label>
+              <input class="input" id="planTarget" type="number" min="0" step="1000"/>
+            </div>
+            <div class="row end">
+              <button class="btn primary" id="btnHitungAlokasi">HITUNG STRATEGI</button>
+            </div>
+            <div class="hr"></div>
+            <div id="allocResult"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <h3 class="title">Kenapa Adaptif?</h3>
+              <p class="subtitle">Penjelasan singkat cara kerja alokasi.</p>
+            </div>
+            <span class="badge">💡</span>
+          </div>
+          <div class="bd">
+            <p class="mini">Alokasi dasar: Kebutuhan 50%, Tabungan 20%, Dana Darurat 10%, Hiburan 20%.</p>
+            <p class="mini">Jika target tabunganmu besar dibanding uang saku, sistem menaikkan bobot Tabungan dan menurunkan bobot Hiburan secara proporsional, lalu menormalkan ulang supaya total tetap 100%.</p>
+            <p class="mini">Jika uang saku kecil, bobot Kebutuhan dinaikkan sedikit agar kebutuhan pokok tetap aman.</p>
+            <div class="hr"></div>
+            <button class="btn" id="btnApplyAlloc">Terapkan ke Beranda (+10 XP)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUEST -->
+    <section class="screen" id="screenQuest">
+      <div class="grid two">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <h3 class="title">PETUALANGAN</h3>
+              <p class="subtitle">Simulasi keputusan + misi harian untuk membangun kebiasaan finansial yang baik.</p>
+            </div>
+            <span class="badge">🎮</span>
+          </div>
+          <div class="bd">
+            <div class="card" style="box-shadow:none">
+              <div class="bd">
+                <h4 class="title">Decision Maker</h4>
+                <p class="subtitle">Pilih tindakan. Dapatkan konsekuensi + penjelasan edukatif.</p>
+                <button class="btn primary" id="btnNextScenario">Mainkan Skenario</button>
+              </div>
+            </div>
+
+            <div class="hr"></div>
+            <div id="scenarioBox"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <h3 class="title">Daily Quest</h3>
+              <p class="subtitle">Selesaikan misi harian untuk meningkatkan streak & reward.</p>
+            </div>
+            <span class="badge">🔥</span>
+          </div>
+          <div class="bd">
+            <div id="dailyQuestBox2"></div>
+            <div class="hr"></div>
+            <h4 class="title">Achievement (Prototype)</h4>
+            <div id="achBox" class="row" style="margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WALLET / EXPENSES -->
+    <section class="screen" id="screenWallet">
+      <div class="grid two">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <h3 class="title">DOMPET</h3>
+              <p class="subtitle">Catat transaksi, lihat saldo, dan bangun kebiasaan pencatatan.</p>
+            </div>
+            <span class="badge">💰</span>
+          </div>
+          <div class="bd">
+            <div class="kpi">
+              <div class="chip"><div class="icon">💳</div><div><p class="lab">Saldo</p><p class="val" id="wSaldo">Rp0</p></div></div>
+              <div class="chip"><div class="icon">⬆️</div><div><p class="lab">Total masuk</p><p class="val" id="wMasuk">Rp0</p></div></div>
+              <div class="chip"><div class="icon">⬇️</div><div><p class="lab">Total keluar</p><p class="val" id="wKeluar">Rp0</p></div></div>
+              <div class="chip"><div class="icon">🛡</div><div><p class="lab">Cadangan (rencana)</p><p class="val" id="wCadangan">Rp0</p></div></div>
+            </div>
+
+            <div class="hr"></div>
+
+            <h4 class="title">+ Catat Pengeluaran</h4>
+            <div class="field">
+              <label>Nominal (Rp)</label>
+              <input class="input" id="exNom" type="number" min="0" step="1000" placeholder="Contoh: 15000"/>
+            </div>
+            <div class="field">
+              <label>Kategori</label>
+              <select class="input" id="exKat">
+                <option>Makanan</option>
+                <option>Transportasi</option>
+                <option>Pendidikan</option>
+                <option>Hiburan</option>
+                <option>Belanja</option>
+                <option>Lainnya</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Tanggal</label>
+              <input class="input" id="exTgl" type="date"/>
+            </div>
+            <div class="field">
+              <label>Keterangan (opsional)</label>
+              <input class="input" id="exKet" placeholder="Contoh: jajan kantin"/>
+            </div>
+            <div class="row end">
+              <button class="btn primary" id="btnAddExpense">SIMPAN</button>
+            </div>
+
+            <div class="hr"></div>
+
+            <h4 class="title">Riwayat Transaksi</h4>
+            <div style="overflow:auto">
+              <table>
+                <thead>
+                  <tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th><th></th></tr>
+                </thead>
+                <tbody id="trBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <h3 class="title">Pengeluaran per Kategori</h3>
+              <p class="subtitle">Ringkasan dari transaksi yang tercatat.</p>
+            </div>
+            <span class="badge">📈</span>
+          </div>
+          <div class="bd">
+            <div id="katBox"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEARN -->
+    <section class="screen" id="screenLearn">
+      <div class="grid two">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <h3 class="title">BELAJAR</h3>
+              <p class="subtitle">Materi singkat seputar literasi keuangan dasar.</p>
+            </div>
+            <span class="badge">📚</span>
+          </div>
+          <div class="bd" id="learnCards"></div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <h3 class="title">Mini Quiz</h3>
+              <p class="subtitle">Jawab untuk mendapatkan XP & Smart Coin.</p>
+            </div>
+            <span class="badge">❓</span>
+          </div>
+          <div class="bd">
+            <div id="quizBox"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="screen" id="screenStats">
+      <div class="grid two">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <h3 class="title">STATISTIK</h3>
+              <p class="subtitle">Ringkasan progres dan kebiasaan finansialmu.</p>
+            </div>
+            <span class="badge">📊</span>
+          </div>
+          <div class="bd">
+            <div class="kpi">
+              <div class="chip"><div class="icon">🏷️</div><div><p class="lab">Level</p><p class="val" id="sLevel">1</p></div></div>
+              <div class="chip"><div class="icon">🔥</div><div><p class="lab">Streak</p><p class="val" id="sStreak">0 hari</p></div></div>
+              <div class="chip"><div class="icon">📊</div><div><p class="lab">Financial Score</p><p class="val" id="sScore">50</p></div></div>
+              <div class="chip"><div class="icon">🧾</div><div><p class="lab">Total transaksi</p><p class="val" id="sTx">0</p></div></div>
+            </div>
+            <div class="hr"></div>
+            <h4 class="title">Distribusi Pengeluaran</h4>
+            <div id="sKatBox"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="hd">
+            <div>
+              <h3 class="title">Progres Menabung</h3>
+              <p class="subtitle">Dibandingkan target tabungan yang kamu tetapkan.</p>
+            </div>
+            <span class="badge">🎯</span>
+          </div>
+          <div class="bd">
+            <div class="mini" style="margin-bottom:6px"><span id="sTargetText">Rp0 dari Rp0</span></div>
+            <div class="progress"><div id="sTargetBar"></div></div>
+            <div class="hr"></div>
+            <p class="mini" id="sTips">Terus catat pengeluaran dan selesaikan quest harian agar Financial Score naik.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="toast" id="toast">
+    <p class="t" id="toastT">Judul</p>
+    <p class="s" id="toastS">Deskripsi</p>
+  </div>
+
+  <nav class="bottomnav" id="bottomnav">
+    <button class="navbtn" data-go="home"><i>🏠</i><span>Beranda</span></button>
+    <button class="navbtn" data-go="walletPlan"><i>🧮</i><span>Atur Uang</span></button>
+    <button class="navbtn" data-go="wallet"><i>💰</i><span>Dompet</span></button>
+    <button class="navbtn" data-go="quest"><i>🎮</i><span>Quest</span></button>
+    <button class="navbtn" data-go="learn"><i>📚</i><span>Belajar</span></button>
+    <button class="navbtn" data-go="stats"><i>📊</i><span>Statistik</span></button>
+  </nav>
+
+<script>
+(function(){
+  "use strict";
+  var STORE_KEY = "sakuquest_state_v1";
+  var todayStr = function(){ return new Date().toISOString().slice(0,10); };
+
+  var defaultState = function(){
+    return {
+      profile: null,
+      onboardingStep: 0,
+      level: 1, xp: 0, coin: 0, streak: 0, lastCheckin: null, score: 50,
+      allocation: null,
+      transactions: [],
+      dailyQuest: { date: null, catat:false, belajar:false, skenario:false, claimed:false },
+      completedScenarios: [],
+      quizDone: false
+    };
+  };
+
+  var state = load();
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if(!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      return Object.assign(defaultState(), parsed);
+    }catch(e){ return defaultState(); }
+  }
+  function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+  function qs(id){ return document.getElementById(id); }
+  function fmt(n){
+    n = Math.round(Number(n)||0);
+    return "Rp" + n.toLocaleString("id-ID");
+  }
+  function toast(t,s){
+    var el = qs("toast");
+    qs("toastT").textContent = t;
+    qs("toastS").textContent = s||"";
+    el.classList.add("show");
+    clearTimeout(el._timer);
+    el._timer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+  }
+
+  var AVATARS = ["🧑‍🚀","🦸","🧙","🥷","🧑‍🎓","🐱‍👤"];
+  var RANKS = ["Financial Rookie","Money Explorer","Budget Strategist","Savings Champion","Wealth Master"];
+
+  function rankName(level){
+    var idx = Math.min(RANKS.length-1, Math.floor((level-1)/2));
+    return RANKS[idx];
+  }
+  function xpNeeded(level){ return level*100; }
+
+  function addXp(amount){
+    state.xp += amount;
+    while(state.xp >= xpNeeded(state.level)){
+      state.xp -= xpNeeded(state.level);
+      state.level += 1;
+      toast("🎉 Level Up!", "Kamu naik ke Level " + state.level + " — " + rankName(state.level));
+    }
+  }
+  function addCoin(amount){ state.coin = Math.max(0, state.coin + amount); }
+  function addScore(amount){ state.score = Math.max(0, Math.min(100, state.score + amount)); }
+
+  function ensureDailyQuest(){
+    var t = todayStr();
+    if(state.dailyQuest.date !== t){
+      state.dailyQuest = { date: t, catat:false, belajar:false, skenario:false, claimed:false };
+    }
+  }
+
+  function checkin(){
+    var t = todayStr();
+    if(state.lastCheckin === t) return;
+    var y = new Date(); y.setDate(y.getDate()-1);
+    var yStr = y.toISOString().slice(0,10);
+    if(state.lastCheckin === yStr){ state.streak += 1; }
+    else { state.streak = 1; }
+    state.lastCheckin = t;
+  }
+
+  function maybeClaimDailyQuest(){
+    var dq = state.dailyQuest;
+    if(dq.catat && dq.belajar && dq.skenario && !dq.claimed){
+      dq.claimed = true;
+      addXp(30); addCoin(20); addScore(3);
+      toast("✅ Daily Quest Selesai!", "+30 XP, +20 Smart Coin. Streak berlanjut!");
+    }
+  }
+
+  // ---------- NAVIGATION ----------
+  var SCREENS = ["Splash","Onboarding","ProfileSetup","Home","WalletPlan","Quest","Wallet","Learn","Stats"];
+  function show(name){
+    SCREENS.forEach(function(s){
+      qs("screen"+s).classList.toggle("active", s===name);
+    });
+    document.querySelectorAll(".navbtn").forEach(function(b){
+      var key = b.getAttribute("data-go");
+      var map = {home:"Home", walletPlan:"WalletPlan", wallet:"Wallet", quest:"Quest", learn:"Learn", stats:"Stats"};
+      b.classList.toggle("active", map[key]===name);
+    });
+    qs("bottomnav").style.display = (name==="Splash"||name==="Onboarding"||name==="ProfileSetup") ? "none" : "flex";
+    if(name==="Home") renderHome();
+    if(name==="WalletPlan") renderWalletPlan();
+    if(name==="Quest") renderQuest();
+    if(name==="Wallet") renderWallet();
+    if(name==="Learn") renderLearn();
+    if(name==="Stats") renderStats();
+    window.scrollTo(0,0);
+  }
+
+  document.body.addEventListener("click", function(e){
+    var btn = e.target.closest("[data-go]");
+    if(btn){ show({home:"Home",walletPlan:"WalletPlan",wallet:"Wallet",quest:"Quest",learn:"Learn",stats:"Stats"}[btn.getAttribute("data-go")]); }
+  });
+
+  // ---------- TOPBAR ----------
+  function renderTopbar(){
+    qs("pillLevel").textContent = state.level;
+    qs("pillXp").textContent = state.xp + "/" + xpNeeded(state.level);
+    qs("pillCoin").textContent = state.coin;
+  }
+
+  qs("btnReset").addEventListener("click", function(){
+    if(confirm("Reset semua data SakuQuest? Tindakan ini tidak bisa dibatalkan.")){
+      localStorage.removeItem(STORE_KEY);
+      location.reload();
+    }
+  });
+
+  // ---------- SPLASH ----------
+  function runSplash(){
+    var bar = qs("splashBar");
+    requestAnimationFrame(function(){ bar.style.width="100%"; });
+    setTimeout(function(){
+      if(state.profile){ show("Home"); }
+      else { show("Onboarding"); renderOnboarding(); }
+    }, 1500);
+  }
+
+  // ---------- ONBOARDING ----------
+  var OB = [
+    {t:"Uang Saku Punya Misi!", d:"Belajar mengatur uang dengan cara yang lebih seru melalui permainan dan simulasi."},
+    {t:"Kumpulkan XP & Smart Coin", d:"Setiap kebiasaan baik — mencatat pengeluaran, belajar, dan mengambil keputusan bijak — memberimu XP dan Smart Coin."},
+    {t:"Raih Target Tabunganmu", d:"Sistem membantu menyusun strategi alokasi uang saku secara adaptif agar targetmu lebih mudah tercapai."}
+  ];
+  function renderOnboarding(){
+    var i = state.onboardingStep;
+    qs("obTitle").textContent = OB[i].t;
+    qs("obDesc").textContent = OB[i].d;
+    [1,2,3].forEach(function(n){ qs("dot"+n).classList.toggle("on", n-1===i); });
+    qs("obPrev").style.visibility = i===0 ? "hidden" : "visible";
+    qs("obNext").textContent = i===OB.length-1 ? "Buat Profil" : "Lanjut";
+  }
+  qs("obNext").addEventListener("click", function(){
+    if(state.onboardingStep < OB.length-1){ state.onboardingStep++; renderOnboarding(); }
+    else { show("ProfileSetup"); setupProfileScreen(); }
+  });
+  qs("obPrev").addEventListener("click", function(){
+    if(state.onboardingStep>0){ state.onboardingStep--; renderOnboarding(); }
+  });
+
+  // ---------- PROFILE SETUP ----------
+  var chosenAvatar = AVATARS[0];
+  var chosenPeriod = "Mingguan";
+  function setupProfileScreen(){
+    var seg = qs("avatarSeg");
+    seg.innerHTML = "";
+    AVATARS.forEach(function(av){
+      var b = document.createElement("button");
+      b.className = "btn avatarBtn" + (av===chosenAvatar ? " active":"");
+      b.textContent = av;
+      b.addEventListener("click", function(){
+        chosenAvatar = av;
+        seg.querySelectorAll("button").forEach(function(x){x.classList.remove("active");});
+        b.classList.add("active");
+        qs("previewAvatar").textContent = av;
+      });
+      seg.appendChild(b);
+    });
+    ["pH","pM","pB"].forEach(function(id){
+      qs(id).classList.toggle("active", qs(id).getAttribute("data-period")===chosenPeriod);
+      qs(id).onclick = function(){
+        chosenPeriod = qs(id).getAttribute("data-period");
+        ["pH","pM","pB"].forEach(function(x){ qs(x).classList.toggle("active", x===id); });
+      };
+    });
+    ["inNama"].forEach(function(id){
+      qs(id).oninput = function(){ qs("previewNama").textContent = qs(id).value || "-"; };
+    });
+  }
+  qs("btnCreateProfile").addEventListener("click", function(){
+    var nama = qs("inNama").value.trim();
+    var pocket = Number(qs("inPocket").value)||0;
+    if(!nama){ toast("⚠️ Nama belum diisi","Isi nama karaktermu dulu, ya."); return; }
+    if(pocket<=0){ toast("⚠️ Uang saku belum diisi","Masukkan nominal uang saku per periode."); return; }
+    state.profile = {
+      nama: nama,
+      kelas: qs("inKelas").value.trim(),
+      pocket: pocket,
+      period: chosenPeriod,
+      target: Number(qs("inTarget").value)||0,
+      avatar: chosenAvatar
+    };
+    save();
+    toast("🚀 Profil dibuat!", "Selamat datang, " + nama + ". Petualangan dimulai!");
+    show("Home");
+  });
+
+  // ---------- HOME ----------
+  function totalKeluar(){
+    return state.transactions.reduce(function(s,t){ return s+t.nominal; },0);
+  }
+  function cadanganPlan(){
+    if(!state.allocation) return 0;
+    return Math.round((state.allocation.darurat/100) * state.profile.pocket);
+  }
+  function renderHome(){
+    ensureDailyQuest();
+    renderTopbar();
+    var p = state.profile;
+    qs("homeRank").textContent = "LEVEL " + state.level + " — " + rankName(state.level).toUpperCase();
+    qs("homeHello").textContent = "Halo, " + p.nama + "! Siap mainkan strategimu?";
+    qs("homeAvatar").textContent = p.avatar;
+    qs("homeStreak").textContent = state.streak;
+    qs("homeScore").textContent = state.score;
+    var need = xpNeeded(state.level);
+    qs("xpBar").style.width = Math.min(100,(state.xp/need)*100) + "%";
+    qs("xpText").textContent = state.xp + " / " + need + " XP";
+
+    var uangTersedia = Math.max(0, p.pocket - totalKeluar());
+    qs("kUang").textContent = fmt(uangTersedia);
+    qs("kTarget").textContent = fmt(p.target);
+    qs("kCadangan").textContent = fmt(cadanganPlan());
+    qs("kCoin").textContent = state.coin;
+
+    var dq = state.dailyQuest;
+    var box = qs("dailyQuestBox");
+    box.innerHTML = questLine("catat","Catat 1 pengeluaran hari ini",dq.catat)
+      + questLine("belajar","Baca materi & jawab quiz",dq.belajar)
+      + questLine("skenario","Selesaikan 1 skenario Quest",dq.skenario);
+
+    var fb = qs("quickFeedback");
+    if(state.transactions.length===0){
+      fb.textContent = "Belum ada transaksi tercatat. Yuk mulai catat pengeluaran pertamamu!";
+    } else if(totalKeluar() > p.pocket*0.8){
+      fb.textContent = "⚠️ Pengeluaranmu sudah lebih dari 80% uang saku periode ini. Coba lebih hemat!";
+    } else {
+      fb.textContent = "👍 Pengeluaranmu masih terkendali. Pertahankan kebiasaan baik ini!";
+    }
+  }
+  function questLine(key,label,done){
+    return '<div class="checkline"><div class="checkbox'+(done?" done":"")+'"></div><div>'+label+'</div></div>';
+  }
+
+  // ---------- ATUR UANG (ADAPTIVE ALLOCATION) ----------
+  function computeAllocation(pocket,target){
+    var base = { kebutuhan:50, tabungan:20, darurat:10, hiburan:20 };
+    if(pocket<=0) return base;
+    var rasio = target>0 ? Math.min(1.5, target/pocket) : 0;
+    var w = Object.assign({}, base);
+    if(rasio>0){
+      var boost = Math.min(20, rasio*15);
+      w.tabungan += boost;
+      w.hiburan = Math.max(5, w.hiburan - boost*0.7);
+      w.darurat = Math.max(5, w.darurat - boost*0.3);
+    }
+    if(pocket < 50000){ w.kebutuhan += 5; w.hiburan = Math.max(5,w.hiburan-5); }
+    var total = w.kebutuhan+w.tabungan+w.darurat+w.hiburan;
+    Object.keys(w).forEach(function(k){ w[k] = Math.round((w[k]/total)*100); });
+    var diff = 100-(w.kebutuhan+w.tabungan+w.darurat+w.hiburan);
+    w.kebutuhan += diff;
+    return w;
+  }
+  var lastAlloc = null;
+  function renderWalletPlan(){
+    if(state.profile){
+      qs("planPocket").value = state.profile.pocket;
+      qs("planTarget").value = state.profile.target;
+    }
+    if(state.allocation){ lastAlloc = state.allocation; renderAllocResult(state.allocation, Number(qs("planPocket").value)||0); }
+  }
+  function renderAllocResult(w,pocket){
+    var colors = {kebutuhan:"var(--cyan)",tabungan:"var(--green)",darurat:"var(--amber)",hiburan:"var(--pink)"};
+    var labels = {kebutuhan:"Kebutuhan",tabungan:"Tabungan",darurat:"Dana Darurat",hiburan:"Hiburan"};
+    var html = "";
+    Object.keys(labels).forEach(function(k){
+      var amount = Math.round((w[k]/100)*pocket);
+      html += '<div class="barRow"><div class="mini">'+labels[k]+'</div><div class="barTrack"><div class="barFill" style="width:'+w[k]+'%;background:'+colors[k]+'"></div></div><div class="mini" style="text-align:right">'+w[k]+'%</div></div>'
+        + '<div class="mini" style="margin:-4px 0 10px;color:var(--muted2)">≈ '+fmt(amount)+'</div>';
+    });
+    qs("allocResult").innerHTML = html;
+  }
+  qs("btnHitungAlokasi").addEventListener("click", function(){
+    var pocket = Number(qs("planPocket").value)||0;
+    var target = Number(qs("planTarget").value)||0;
+    if(pocket<=0){ toast("⚠️ Isi uang saku","Masukkan nominal uang saku dulu."); return; }
+    lastAlloc = computeAllocation(pocket,target);
+    renderAllocResult(lastAlloc, pocket);
+    toast("🧮 Strategi dihitung","Alokasi adaptif berhasil disusun berdasarkan datamu.");
+  });
+  qs("btnApplyAlloc").addEventListener("click", function(){
+    if(!lastAlloc){ toast("⚠️ Belum ada strategi","Klik 'HITUNG STRATEGI' terlebih dahulu."); return; }
+    state.allocation = lastAlloc;
+    if(state.profile){
+      state.profile.pocket = Number(qs("planPocket").value)||state.profile.pocket;
+      state.profile.target = Number(qs("planTarget").value)||state.profile.target;
+    }
+    addXp(10); save();
+    toast("✅ Diterapkan!","Alokasi baru aktif di Beranda. +10 XP");
+  });
+
+  // ---------- QUEST (DECISION MAKER) ----------
+  var SCENARIOS = [
+    {
+      id:"s1", situation:"Temanmu mengajak jajan es krim mahal padahal uang sakumu minggu ini sudah menipis.",
+      options:[
+        {label:"Ikut beli, sekali-sekali gapapa", coin:-5, xp:5, score:-3, fb:"Boleh sesekali, tapi kalau sering bisa mengganggu targetmu. Coba catat pengeluaran ini agar tetap terkontrol."},
+        {label:"Tolak halus dan ajak kegiatan gratis", coin:8, xp:12, score:5, fb:"Keputusan bagus! Kamu tetap bersosialisasi tanpa mengorbankan rencana keuanganmu."}
+      ]
+    },
+    {
+      id:"s2", situation:"Kamu dapat uang bonus tak terduga dari saudara. Apa yang kamu lakukan?",
+      options:[
+        {label:"Habiskan untuk beli barang keinginan", coin:-3, xp:3, score:-2, fb:"Wajar ingin senang-senang, tapi bonus tak terduga adalah kesempatan emas untuk menabung lebih cepat."},
+        {label:"Sisihkan 50% ke tabungan target", coin:10, xp:15, score:6, fb:"Strategi cerdas! Menyisihkan sebagian bonus membantumu lebih cepat mencapai target tabungan."}
+      ]
+    },
+    {
+      id:"s3", situation:"Ada diskon besar di aplikasi belanja online untuk barang yang sebenarnya belum kamu butuhkan.",
+      options:[
+        {label:"Beli karena sayang diskonnya", coin:-6, xp:4, score:-4, fb:"Diskon terasa menguntungkan, tapi membeli barang yang tidak dibutuhkan tetap pengeluaran sia-sia."},
+        {label:"Lewati dan simpan uangnya", coin:9, xp:10, score:5, fb:"Tepat! Diskon untuk barang yang tidak dibutuhkan bukan penghematan, melainkan pengeluaran tambahan."}
+      ]
+    },
+    {
+      id:"s4", situation:"Kamu belum punya dana darurat sama sekali. Uang saku bulan ini baru cair.",
+      options:[
+        {label:"Pakai semua untuk kebutuhan & hiburan", coin:-4, xp:4, score:-3, fb:"Tanpa dana darurat, kejadian tak terduga bisa membuat keuanganmu goyah."},
+        {label:"Sisihkan sebagian kecil untuk dana darurat", coin:7, xp:12, score:5, fb:"Bagus! Dana darurat sekecil apa pun tetap memberi rasa aman finansial."}
+      ]
+    }
+  ];
+  var currentScenario = null;
+  function renderQuest(){
+    ensureDailyQuest();
+    var dq = state.dailyQuest;
+    var box2 = qs("dailyQuestBox2");
+    box2.innerHTML = questLine("catat","Catat 1 pengeluaran hari ini",dq.catat)
+      + questLine("belajar","Baca materi & jawab quiz",dq.belajar)
+      + questLine("skenario","Selesaikan 1 skenario Quest",dq.skenario);
+    var ach = qs("achBox");
+    var achievements = [];
+    if(state.streak>=3) achievements.push("🔥 Streak 3 Hari");
+    if(state.streak>=7) achievements.push("🏆 Streak 7 Hari");
+    if(state.transactions.length>=5) achievements.push("🧾 5 Transaksi Dicatat");
+    if(state.level>=3) achievements.push("⭐ Level 3+");
+    ach.innerHTML = achievements.length ? achievements.map(function(a){return '<span class="badge">'+a+'</span>';}).join("") : '<span class="mini">Belum ada achievement. Terus main untuk membukanya!</span>';
+    if(!currentScenario) qs("scenarioBox").innerHTML = "";
+  }
+  qs("btnNextScenario").addEventListener("click", function(){
+    var remaining = SCENARIOS.filter(function(s){ return state.completedScenarios.indexOf(s.id)===-1; });
+    var pool = remaining.length ? remaining : SCENARIOS;
+    currentScenario = pool[Math.floor(Math.random()*pool.length)];
+    var s = currentScenario;
+    qs("scenarioBox").innerHTML = '<div class="card" style="box-shadow:none"><div class="bd">'
+      + '<p class="subtitle" style="font-size:13px;color:var(--text)">'+s.situation+'</p>'
+      + '<div style="margin-top:10px" id="optWrap"></div></div></div>';
+    var wrap = qs("optWrap");
+    s.options.forEach(function(opt,idx){
+      var b = document.createElement("button");
+      b.className = "optBtn";
+      b.textContent = opt.label;
+      b.addEventListener("click", function(){ pickOption(s,idx); });
+      wrap.appendChild(b);
+    });
+  });
+  function pickOption(s,idx){
+    var opt = s.options[idx];
+    addCoin(opt.coin); addXp(opt.xp); addScore(opt.score);
+    if(state.completedScenarios.indexOf(s.id)===-1) state.completedScenarios.push(s.id);
+    state.dailyQuest.skenario = true;
+    maybeClaimDailyQuest();
+    save();
+    qs("scenarioBox").innerHTML = '<div class="card" style="box-shadow:none"><div class="bd">'
+      + '<p class="subtitle" style="color:var(--text);font-size:13px">'+opt.fb+'</p>'
+      + '<p class="mini" style="margin-top:8px">'+(opt.coin>=0?'+':'')+opt.coin+' Smart Coin • '+(opt.xp>=0?'+':'')+opt.xp+' XP • Score '+(opt.score>=0?'+':'')+opt.score+'</p>'
+      + '</div></div>';
+    currentScenario = null;
+    renderTopbar(); renderQuest();
+    toast("🎮 Keputusan dicatat", opt.coin>=0 ? "Kerja bagus!" : "Pelajaran berharga untuk lain kali.");
+  }
+
+  // ---------- WALLET (EXPENSES) ----------
+  qs("exTgl").value = todayStr();
+  function renderWallet(){
+    var p = state.profile;
+    var keluar = totalKeluar();
+    qs("wSaldo").textContent = fmt(Math.max(0,p.pocket-keluar));
+    qs("wMasuk").textContent = fmt(p.pocket);
+    qs("wKeluar").textContent = fmt(keluar);
+    qs("wCadangan").textContent = fmt(cadanganPlan());
+
+    var body = qs("trBody");
+    body.innerHTML = "";
+    var list = state.transactions.slice().sort(function(a,b){ return b.tanggal.localeCompare(a.tanggal); });
+    if(list.length===0){
+      body.innerHTML = '<tr><td colspan="5" class="mini">Belum ada transaksi.</td></tr>';
+    } else {
+      list.forEach(function(t){
+        var tr = document.createElement("tr");
+        tr.innerHTML = '<td>'+t.tanggal+'</td><td>'+t.kategori+'</td><td>'+(t.ket||"-")+'</td><td>'+fmt(t.nominal)+'</td>'
+          + '<td><button class="btn small danger" data-del="'+t.id+'">Hapus</button></td>';
+        body.appendChild(tr);
+      });
+    }
+    body.querySelectorAll("[data-del]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var id = b.getAttribute("data-del");
+        state.transactions = state.transactions.filter(function(t){ return t.id!==id; });
+        save(); renderWallet(); renderHome();
+      });
+    });
+
+    renderKategori(qs("katBox"));
+  }
+  function renderKategori(container){
+    var sums = {};
+    state.transactions.forEach(function(t){ sums[t.kategori]=(sums[t.kategori]||0)+t.nominal; });
+    var keys = Object.keys(sums);
+    if(keys.length===0){ container.innerHTML = '<p class="mini">Belum ada data pengeluaran.</p>'; return; }
+    var max = Math.max.apply(null, keys.map(function(k){return sums[k];}));
+    var html = "";
+    keys.sort(function(a,b){return sums[b]-sums[a];}).forEach(function(k){
+      var pct = Math.round((sums[k]/max)*100);
+      html += '<div class="barRow"><div class="mini">'+k+'</div><div class="barTrack"><div class="barFill" style="width:'+pct+'%;background:linear-gradient(90deg,var(--cyan),var(--purple))"></div></div><div class="mini" style="text-align:right">'+fmt(sums[k])+'</div></div>';
+    });
+    container.innerHTML = html;
+  }
+  qs("btnAddExpense").addEventListener("click", function(){
+    var nom = Number(qs("exNom").value)||0;
+    if(nom<=0){ toast("⚠️ Nominal belum valid","Isi nominal pengeluaran terlebih dahulu."); return; }
+    var tx = {
+      id: "tx"+Date.now(),
+      nominal: nom,
+      kategori: qs("exKat").value,
+      tanggal: qs("exTgl").value || todayStr(),
+      ket: qs("exKet").value.trim()
+    };
+    state.transactions.push(tx);
+    checkin();
+    ensureDailyQuest();
+    state.dailyQuest.catat = true;
+    addXp(8); addCoin(3); addScore(1);
+    maybeClaimDailyQuest();
+    save();
+    qs("exNom").value=""; qs("exKet").value="";
+    toast("💾 Tersimpan","Pengeluaran dicatat. +8 XP, +3 Smart Coin");
+    renderTopbar(); renderWallet(); renderHome();
+  });
+
+  // ---------- LEARN + QUIZ ----------
+  var LESSONS = [
+    {t:"Kenapa Harus Mencatat Pengeluaran?", c:"Mencatat pengeluaran membantumu melihat pola belanja, menemukan kebocoran anggaran, dan membuat keputusan finansial yang lebih sadar."},
+    {t:"Apa itu Dana Darurat?", c:"Dana darurat adalah simpanan yang disiapkan untuk kebutuhan mendesak dan tak terduga, di luar kebutuhan rutin dan tabungan tujuan."},
+    {t:"Prinsip 50/20/10/20", c:"Contoh alokasi sederhana: 50% kebutuhan, 20% tabungan, 10% dana darurat, 20% hiburan. Proporsi ini bisa disesuaikan dengan kondisi masing-masing."},
+    {t:"Godaan Diskon", c:"Diskon hanya menguntungkan jika kamu memang butuh barangnya. Membeli barang tidak dibutuhkan karena diskon tetap pengeluaran, bukan penghematan."}
+  ];
+  var QUIZ = [
+    {q:"Apa manfaat utama mencatat pengeluaran?", opts:["Terlihat rajin","Melihat pola belanja & mengontrol anggaran","Menambah uang saku"], correct:1},
+    {q:"Dana darurat sebaiknya digunakan untuk?", opts:["Kebutuhan mendesak tak terduga","Beli jajan favorit","Belanja diskon"], correct:0},
+    {q:"Membeli barang diskon yang tidak dibutuhkan termasuk?", opts:["Penghematan","Pengeluaran sia-sia","Investasi"], correct:1}
+  ];
+  function renderLearn(){
+    var wrap = qs("learnCards");
+    wrap.innerHTML = "";
+    LESSONS.forEach(function(l){
+      var d = document.createElement("div");
+      d.className = "card learnCard";
+      d.style.boxShadow = "none";
+      d.innerHTML = '<div class="bd"><h4 class="title">'+l.t+'</h4><p class="subtitle">'+l.c+'</p></div>';
+      wrap.appendChild(d);
+    });
+    renderQuiz();
+  }
+  var quizIndex = 0, quizScore = 0;
+  function renderQuiz(){
+    var box = qs("quizBox");
+    if(state.quizDone){
+      box.innerHTML = '<p class="mini good">✓ Quiz hari ini sudah selesai. Kembali lagi besok untuk mengulang!</p>';
+      return;
+    }
+    if(quizIndex>=QUIZ.length){
+      box.innerHTML = '<p class="mini good">Quiz selesai! Skor: '+quizScore+' / '+QUIZ.length+'</p>';
+      state.quizDone = true;
+      ensureDailyQuest();
+      state.dailyQuest.belajar = true;
+      addXp(15+quizScore*5); addCoin(10); addScore(4);
+      maybeClaimDailyQuest();
+      save();
+      renderTopbar();
+      toast("📚 Quiz selesai","+XP & Smart Coin didapat. Daily Quest belajar tercentang!");
+      return;
+    }
+    var item = QUIZ[quizIndex];
+    box.innerHTML = '<p class="subtitle" style="color:var(--text);font-size:13px">'+item.q+'</p><div id="quizOpts" style="margin-top:10px"></div>';
+    var optsWrap = qs("quizOpts");
+    item.opts.forEach(function(o,i){
+      var b = document.createElement("button");
+      b.className = "quizOpt";
+      b.textContent = o;
+      b.addEventListener("click", function(){
+        optsWrap.querySelectorAll("button").forEach(function(x){x.disabled=true;});
+        if(i===item.correct){ b.classList.add("correct"); quizScore++; }
+        else {
+          b.classList.add("wrong");
+          optsWrap.children[item.correct].classList.add("correct");
+        }
+        setTimeout(function(){ quizIndex++; renderQuiz(); }, 900);
+      });
+      optsWrap.appendChild(b);
+    });
+  }
+
+  // ---------- STATS ----------
+  function renderStats(){
+    qs("sLevel").textContent = state.level;
+    qs("sStreak").textContent = state.streak + " hari";
+    qs("sScore").textContent = state.score;
+    qs("sTx").textContent = state.transactions.length;
+    renderKategori(qs("sKatBox"));
+    var p = state.profile;
+    var saved = Math.max(0, p.pocket - totalKeluar());
+    var target = p.target||0;
+    qs("sTargetText").textContent = fmt(saved) + " dari " + fmt(target);
+    qs("sTargetBar").style.width = target>0 ? Math.min(100,(saved/target)*100)+"%" : "0%";
+    if(target>0 && saved>=target) qs("sTips").textContent = "🎉 Target tabungan periode ini tercapai! Saatnya menetapkan target baru.";
+  }
+
+  // ---------- INIT ----------
+  ensureDailyQuest();
+  renderTopbar();
+  runSplash();
+})();
+</script>
+</body>
+</html>
